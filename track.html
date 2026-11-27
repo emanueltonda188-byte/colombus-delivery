@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Track My Order — Colombus Delivery</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>🛵 Colombus Delivery</h1>
+    <p>Groceries &amp; goods, delivered to your hostel room</p>
+  </header>
+
+  <main>
+    <a class="btn-link" href="index.html">← Back to Home</a>
+    <h2>📦 Track My Order</h2>
+    <p class="muted">Enter the phone number you ordered with and we will show your order status here.</p>
+
+    <form id="track-form" style="margin-top:14px">
+      <div class="field">
+        <label for="t-phone">Phone Number</label>
+        <input id="t-phone" type="tel" placeholder="07XXXXXXXX" required>
+      </div>
+      <button class="btn btn-primary" type="submit">Track My Order</button>
+    </form>
+
+    <div id="track-results" style="margin-top:18px"></div>
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="index.html">🏠<br>Home</a>
+    <a href="index.html" onclick="sessionStorage.setItem('colombus_view','saved')">⭐<br>Saved</a>
+    <a href="index.html" onclick="sessionStorage.setItem('colombus_view','history')">🧾<br>History</a>
+    <a href="track.html" class="active">📦<br>Track</a>
+  </nav>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Colombus Delivery</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>🛵 Colombus Delivery</h1>
+    <p>Groceries &amp; goods, delivered to your hostel room</p>
+  </header>
+
+  <main>
+    <!-- HOME VIEW -->
+    <section id="view-home">
+      <h2>Welcome to Colombus Delivery</h2>
+      <button class="btn btn-primary" onclick="openOrder()">🛒 Order Now</button>
+      <div class="link-row">
+        <a class="btn-link" href="track.html">📦 Track My Order →</a>
+        <span class="muted">Delivery fee: KES 20 flat</span>
+      </div>
+
+      <div class="tagline">😎 Live like a coolkid at the cheapest prices — powered by wizard de Colombus.</div>
+
+      <h2>Popular Items</h2>
+      <div class="grid" id="product-grid"></div>
+
+      <div class="contact">
+        📞 <a href="tel:0719516573">0719 516 573</a> ·
+        💬 <a href="https://wa.me/254719516573" target="_blank" rel="noopener">WhatsApp us</a>
+      </div>
+      <footer>© Colombus Delivery</footer>
+    </section>
+
+    <!-- SAVED VIEW -->
+    <section id="view-saved" class="hidden">
+      <h2>⭐ Saved Items</h2>
+      <div id="saved-list"></div>
+    </section>
+
+    <!-- HISTORY VIEW -->
+    <section id="view-history" class="hidden">
+      <h2>🧾 Order History</h2>
+      <div id="history-list"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button data-view="home" class="active" onclick="showView('home')">🏠<br>Home</button>
+    <button data-view="saved" onclick="showView('saved')">⭐<br>Saved</button>
+    <button data-view="history" onclick="showView('history')">🧾<br>History</button>
+    <a href="track.html">📦<br>Track</a>
+  </nav>
+</div>
+
+<!-- ORDER MODAL -->
+<div class="modal-backdrop" id="order-modal">
+  <div class="modal">
+    <h2>🛒 Place Your Order</h2>
+    <form id="order-form">
+      <div class="field">
+        <label for="f-hostel">Hostel *</label>
+        <input id="f-hostel" type="text" placeholder="e.g. Olive Hostel" required>
+      </div>
+      <div class="field">
+        <label for="f-room">Room *</label>
+        <input id="f-room" type="text" placeholder="e.g. B12" required>
+      </div>
+      <div class="field">
+        <button type="button" class="btn btn-secondary" onclick="useMyLocation()">📍 Pin Exact Location</button>
+        <div class="muted" id="loc-msg" style="margin-top:6px"></div>
+      </div>
+      <div class="field">
+        <label for="f-name">Your Name *</label>
+        <input id="f-name" type="text" placeholder="Your name" required>
+      </div>
+      <div class="field">
+        <label for="f-shop">Shop Name *</label>
+        <input id="f-shop" type="text" value="Any Shop" required>
+      </div>
+      <div class="field">
+        <label for="f-phone">Phone Number *</label>
+        <input id="f-phone" type="tel" placeholder="07XXXXXXXX" required>
+      </div>
+      <div class="field">
+        <label for="f-item">What do you want? *</label>
+        <input id="f-item" type="text" value="General Order" required>
+      </div>
+      <div class="field">
+        <label for="f-price">Price per unit (KES) *</label>
+        <input id="f-price" type="number" min="0" value="0" required>
+      </div>
+      <div class="field">
+        <label for="f-qty">Quantity *</label>
+        <input id="f-qty" type="number" min="1" value="1" required>
+      </div>
+
+      <div class="field">
+        <label>Payment</label>
+        <label class="radio-card">
+          <input type="radio" name="pay" value="fee" checked>
+          Pay KES 20 delivery fee only — pay goods in cash to the rider
+        </label>
+        <label class="radio-card">
+          <input type="radio" name="pay" value="full">
+          Pay full total now (goods + KES 20 delivery) via M-Pesa
+        </label>
+      </div>
+
+      <div class="total-line"><span>Goods</span><span id="t-goods">KES 0</span></div>
+      <div class="total-line"><span>Delivery fee</span><span id="t-fee">KES 20</span></div>
+      <div class="total-line big"><span>Total</span><span id="t-total">KES 20</span></div>
+
+      <div class="demo-note">💡 Demo payment: no real M-Pesa charge is made in this build. Wire your Daraja STK credentials to go live — see README.md.</div>
+      <div class="error" id="order-error"></div>
+      <div class="success" id="order-success"></div>
+      <div class="muted" id="pay-status" style="text-align:center;margin:6px 0"></div>
+
+      <button class="btn btn-primary" id="pay-btn" type="submit">Pay KES 20 &amp; Place Order</button>
+      <button class="btn btn-link" type="button" onclick="closeOrder()" style="width:100%">← Back</button>
+    </form>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

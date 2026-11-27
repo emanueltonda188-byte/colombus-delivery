@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Colombus Delivery</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>🛵 Colombus Delivery — Admin</h1>
+    <p>Orders, products &amp; delivery status</p>
+  </header>
+
+  <main>
+    <!-- PASSCODE GATE -->
+    <section id="admin-login">
+      <h2>🔐 Admin Sign In</h2>
+      <p class="muted">Enter the admin passcode to manage orders and products.</p>
+      <form id="login-form" style="margin-top:14px">
+        <div class="field">
+          <label for="passcode">Passcode</label>
+          <input id="passcode" type="password" placeholder="••••" required>
+        </div>
+        <div class="error" id="login-error"></div>
+        <button class="btn btn-primary" type="submit">Unlock Admin</button>
+      </form>
+      <p class="muted" style="margin-top:10px">Default passcode is <b>1234</b> — change it below after your first sign in.</p>
+      <a class="btn-link" href="index.html">← Back to shop</a>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="admin-dash" class="hidden">
+      <div class="admin-bar">
+        <h2 style="margin:0">📊 Dashboard</h2>
+        <button class="btn btn-secondary btn-small" onclick="lockAdmin()">Lock</button>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat"><b id="stat-orders">0</b><span>Total orders</span></div>
+        <div class="stat"><b id="stat-paid">0</b><span>Paid orders</span></div>
+        <div class="stat"><b id="stat-goods">KES 0</b><span>Goods value</span></div>
+        <div class="stat"><b id="stat-fees">KES 0</b><span>Delivery fees collected</span></div>
+      </div>
+
+      <h2>📦 Orders</h2>
+      <div class="field">
+        <select id="status-filter" onchange="renderAdminOrders()">
+          <option value="">All statuses</option>
+          <option>Placed</option>
+          <option>Paid</option>
+          <option>Preparing</option>
+          <option>On the way</option>
+          <option>Delivered</option>
+          <option>Failed</option>
+          <option>Cancelled</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr>
+          </thead>
+          <tbody id="admin-orders"></tbody>
+        </table>
+      </div>
+      <div id="no-orders" class="empty hidden">No orders yet.</div>
+
+      <h2>🛒 Products</h2>
+      <div id="admin-products"></div>
+      <form id="add-product-form" style="margin-top:12px">
+        <div class="field">
+          <label for="np-emoji">Emoji</label>
+          <input id="np-emoji" type="text" value="🛍️" maxlength="4">
+        </div>
+        <div class="field">
+          <label for="np-name">Name *</label>
+          <input id="np-name" type="text" placeholder="e.g. Tomatoes" required>
+        </div>
+        <div class="field">
+          <label for="np-price">Price (KES) *</label>
+          <input id="np-price" type="number" min="1" placeholder="e.g. 120" required>
+        </div>
+        <div class="field">
+          <label for="np-unit">Unit</label>
+          <input id="np-unit" type="text" value="kg" placeholder="kg, L, pc…">
+        </div>
+        <button class="btn btn-green" type="submit">+ Add Product</button>
+      </form>
+
+      <h2>⚙️ Settings</h2>
+      <form id="pass-form">
+        <div class="field">
+          <label for="new-pass">Change admin passcode</label>
+          <input id="new-pass" type="text" placeholder="New passcode (min 4 characters)" minlength="4">
+        </div>
+        <button class="btn btn-secondary" type="submit">Save Passcode</button>
+      </form>
+      <div style="margin-top:14px">
+        <button class="btn btn-danger" onclick="clearOrders()">🗑️ Clear All Orders</button>
+      </div>
+
+      <div class="demo-note" style="margin-top:16px">
+        💡 Demo storage: orders and products live in this browser only (localStorage).
+        Every device sees its own data. To share live orders between the shop and
+        this admin panel, connect a backend (Supabase is the free route — see README.md).
+      </div>
+      <a class="btn-link" href="index.html">← Back to shop</a>
+    </section>
+  </main>
+</div>
+
+<script src="app.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
