@@ -52,15 +52,37 @@ your first sign in.
 
 This build **simulates** the M-Pesa prompt: it waits ~2.5 seconds and confirms
 the payment, clearly labelled "Demo payment — no real charge was made."
-No real money moves.
+No real money moves, and no prompt ever reaches a phone.
 
-To go live with real M-Pesa (Daraja STK push), you need a small backend —
-the browser can't hold Daraja credentials safely. The integration point is
-`sendMpesaPrompt()` in `app.js` and `PAYMENT_CONFIG` at the top of that file.
-Set `mode: "daraja"` and point it at your backend endpoint, which should:
-1. take `{ phone, amount }`,
-2. call Daraja's STK push with your shortcode/passkey,
-3. return `{ ok: true }` only after the callback confirms payment.
+## Going live with real M-Pesa (Daraja)
+
+The backend is already written — `api/` in this repo (zero-dependency
+Vercel serverless functions). To switch the prompt on for real:
+
+1. **Daraja app (the business owner's step).** At
+   [developer.safaricom.co.ke](https://developer.safaricom.co.ke) create an
+   app and note: Consumer Key, Consumer Secret, the Lipa na M-Pesa Online
+   shortcode, and its passkey. Sandbox keys are free for testing; production
+   keys need the business's shortcode approved.
+2. **Payment table.** In Supabase (SQL Editor) run
+   `supabase/mpesa_payments.sql`. No public access is granted — only the
+   backend's service key can touch it.
+3. **Deploy the API.** Deploy this repo to Vercel (it serves the static site
+   and the `/api` functions together). In the Vercel dashboard set these env
+   vars: `DARAJA_CONSUMER_KEY`, `DARAJA_CONSUMER_SECRET`, `DARAJA_SHORTCODE`,
+   `DARAJA_PASSKEY`, `DARAJA_ENV` (`sandbox` or `production`),
+   `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `APP_BASE_URL`
+   (your `https://<project>.vercel.app` URL).
+4. **Flip the switch.** In `app.js` set `PAYMENT_CONFIG.mode = "daraja"` and
+   `apiBase` to the same Vercel URL, then redeploy. The shop then sends a
+   real STK push, waits for the customer to approve it on their phone, and
+   only marks the order Paid when Safaricom's callback confirms it.
+
+How the live flow works: shop → `POST /api/stk-push` (Daraja STK push,
+payment saved as `pending` in Supabase) → customer approves on their phone →
+Safaricom calls `POST /api/daraja-callback` → row becomes `success`/`failed`
+→ shop polls `GET /api/payment-status` and shows the result. A failed or
+cancelled prompt never marks the order Paid.
 
 ## Storage — demo scope
 

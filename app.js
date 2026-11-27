@@ -7,9 +7,14 @@ const LS_ORDERS = "colombus_orders";
 const LS_SAVED = "colombus_saved";
 
 /* Payment: 'demo' simulates the M-Pesa prompt and confirms it.
-   To go live, set mode to 'daraja' and fill in your Daraja credentials
-   in your backend — see README.md. Never put API secrets in this file. */
-const PAYMENT_CONFIG = { mode: "demo" };
+   To go live, set mode to 'daraja' and set apiBase to your deployed API URL
+   (the Vercel deployment of the /api folder in this repo), then add the
+   Daraja + Supabase env vars in Vercel — see README.md. Never put API
+   secrets in this file. */
+const PAYMENT_CONFIG = {
+  mode: "demo",
+  apiBase: "https://colombus-delivery-api.vercel.app",
+};
 
 const DEFAULT_PRODUCTS = [
   { id: "maize",     name: "Maize",      price: 45,  unit: "kg",   emoji: "🌽" },
@@ -176,12 +181,34 @@ function useMyLocation() {
   );
 }
 
-/* Simulated M-Pesa prompt. In 'daraja' mode this is where your backend
-   STK-push call goes — see README.md. Demo mode just waits, then confirms. */
-function sendMpesaPrompt(phone, amount) {
-  return new Promise(resolve => {
-    setTimeout(() => resolve({ ok: true }), 2500);
+/* Sends the M-Pesa prompt and waits for the result.
+   Demo mode: waits ~2.5s and confirms (no real charge, no real prompt).
+   Daraja mode: POSTs to the backend, which sends a real STK push, then
+   polls the payment status until Safaricom's callback lands (up to ~90s). */
+async function sendMpesaPrompt(phone, amount, orderId) {
+  if (PAYMENT_CONFIG.mode !== "daraja") {
+    await new Promise(r => setTimeout(r, 2500));
+    return { ok: true };
+  }
+  const base = PAYMENT_CONFIG.apiBase.replace(/\/$/, "");
+  const r = await fetch(`${base}/api/stk-push`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ phone, amount, orderId }),
   });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok || !data.checkoutRequestId) {
+    return { ok: false, error: data.error || "Could not send M-Pesa prompt." };
+  }
+  for (let i = 0; i < 30; i++) {
+    await new Promise(r2 => setTimeout(r2, 3000));
+    const s = await fetch(
+      `${base}/api/payment-status?checkoutRequestId=${encodeURIComponent(data.checkoutRequestId)}`
+    ).then(x => x.json()).catch(() => ({}));
+    if (s.status === "success") return { ok: true };
+    if (s.status === "failed") return { ok: false, error: s.resultDesc || "Payment was not completed." };
+  }
+  return { ok: false, error: "No answer from M-Pesa yet. Check Track to see if it went through." };
 }
 
 async function submitOrder(ev) {
@@ -208,25 +235,25 @@ async function submitOrder(ev) {
   const goodsTotal = price * qty;
   const payNow = payMode === "full" ? goodsTotal + DELIVERY_FEE : DELIVERY_FEE;
 
+  const orderId = makeOrderId();
   const btn = document.getElementById("pay-btn");
   btn.disabled = true;
   btn.textContent = "⏳ Processing...";
-  showError(""); // clear
   document.getElementById("order-error").classList.remove("show");
   const status = document.getElementById("pay-status");
-  status.textContent = "Sending M-Pesa prompt...";
+  status.textContent = `Sending M-Pesa prompt to ${phone}... Please approve it on your phone.`;
 
-  const res = await sendMpesaPrompt(phone, payNow);
+  const res = await sendMpesaPrompt(phone, payNow, orderId);
   btn.disabled = false;
   updateTotals();
   status.textContent = "";
 
   if (!res.ok) {
-    showError("You failed to pay. There will be no delivery. Please try again.");
+    showError(res.error || "You failed to pay. There will be no delivery. Please try again.");
     return;
   }
   const order = {
-    id: makeOrderId(),
+    id: orderId,
     phone, name, hostel, room, shop, item,
     qty, goodsTotal,
     payMode,
@@ -271,6 +298,9 @@ document.addEventListener("DOMContentLoaded", () => {
   renderProducts();
   renderSaved();
   renderHistory();
+  if (PAYMENT_CONFIG.mode === "daraja") {
+    document.querySelectorAll(".demo-note").forEach(n => n.remove());
+  }
   const view = sessionStorage.getItem("colombus_view");
   if (view) { sessionStorage.removeItem("colombus_view"); showView(view); }
   const form = document.getElementById("order-form");
